@@ -1,5 +1,5 @@
 // P2: cost per finished task and finished rate, treatment against control, with a resampled range.
-// The unit is the session chain (doc 17 section 6.1): a /clear or a fresh start stays in its chain, so the
+// The unit is the session chain: a /clear or a fresh start stays in its chain, so the
 // chains are resampled whole (cluster bootstrap), because tasks in one chain are not independent.
 import { MOD_VERSION, type Arm, type SessionRecord } from './ledger.ts'
 

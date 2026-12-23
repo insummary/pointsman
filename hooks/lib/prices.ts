@@ -1,6 +1,6 @@
 // Anthropic list prices in dollars per million tokens: [input, cache read].
 // Cache writes cost 1.25x input for 5 minutes and 2x input for 1 hour. Output is 5x input on every model here.
-// Same table as token-lab/analysis/claude_logs.py, which matched Claude Code's own cost to the cent (doc 03).
+// Checked against Claude Code's own cost figures on real chats: they matched to the cent.
 // 5.6 rates: platform.claude.com/docs/en/about-claude/pricing, checked 2026-12-22 (same as 5.5).
 const RATES: Readonly<Record<string, readonly [number, number]>> = {
   'claude-opus-5-6': [4.0, 0.2],

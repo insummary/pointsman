@@ -1,13 +1,13 @@
 // Warm cache: keep warm and the 1-hour cache setting, from this person's own pauses between turns.
-// Keep warm (doc 17 section 4.3): one ping costs N r P + o, one avoided miss saves N (w - r) P, so ping when the chance of a
-// return within the next interval beats their ratio, about r / (w - r): 1.3% to 8.7%. Ceiling on our logs 2.7% to 3.5%.
+// Keep warm: one ping costs N r P + o, one avoided miss saves N (w - r) P, so ping when the chance of a
+// return within the next interval beats their ratio, about r / (w - r): 1.3% to 8.7%. On the authors' own logs, 2.7% to 3.5% was the most it could save.
 // The setting: Anthropic's rule, turn on the 1-hour cache when about 1 turn in 20 follows a 5 to 60 minute pause.
 
 export const GAPS_MAX = 500
-/** Pauses shorter than this are tool or typing gaps, not a person away (Lore PR #270). */
+/** Pauses shorter than this are tool or typing gaps, not a person away. */
 export const MIN_GAP_MS = 1000
 export const MIN_GAPS_FOR_WARM = 20
-// Replayed on 30 days of our logs: over 100K tokens and at most 4 pings saved the most after the pings' own cost.
+// Replayed on 30 days of the authors' own logs: over 100K tokens and at most 4 pings saved the most after the pings' own cost.
 export const WARM_MIN_CONTEXT = 100_000
 export const MAX_PINGS = 4
 /** Past this much of a plan window a ping would spend what the person needs for work. */

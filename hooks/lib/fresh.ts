@@ -1,15 +1,15 @@
 // Fresh chat, at a new task or a cold return: continue the big conversation, or start fresh with a note.
-// Mixed tasks cost 11.5 points (Switch-SWE). Cold rebuilds were 10.7% of our main cost against 0.6% had those
-// sessions started fresh (doc 11). Doc 17 section 4.2 has the cost model; the engine reports the rebuild size.
+// Why: in the authors' own tests, mixing unrelated tasks in one chat cost 11.5 points of success rate, and reloading
+// cold chats was 10.7% of the main chat's cost, against 0.6% had those chats started fresh. Claude Code reports the reload size.
 
 export const S7_MIN_CONTEXT = 100_000
 export const S8_MIN_REBUILD = 50_000
 /** A warm chat is asked about at this size, and again each time it has grown by as much. */
 export const BIG_CHAT = 300_000
 export const FLOOR_USD = 0.1
-/** What a fresh session sends before the note: system prompt and tools, measured at 23,200 tokens in the bench. */
+/** What a fresh session sends before the note: system prompt and tools, measured at 23,200 tokens. */
 export const FRESH_BASE_TOKENS = 23_000
-/** Tokens a fresh session reads again to get going; doc 17 says to measure it, this is the starting value. */
+/** Tokens a fresh session reads again to get going; measured per person over time, this is the starting value. */
 export const REREAD_TOKENS = 15_000
 
 export type BoundaryFacts = {
@@ -35,7 +35,7 @@ export function hasCue(prompt: string): boolean {
   return CUE.test(prompt)
 }
 
-/** Doc 17 section 3.1 rule. A cue in the prompt works for any kind of job, not only ones with tests and commits. */
+/** When new work starts. A cue in the prompt works for any kind of job, not only ones with tests and commits. */
 export function boundary(f: BoundaryFacts): Boundary {
   if (f.contextTokens < S7_MIN_CONTEXT) return { kind: 'continue', reason: 'context under 100K' }
   if (f.namesWorkingFiles > 0) return { kind: 'continue', reason: 'the prompt names a file of this task' }
@@ -51,7 +51,7 @@ export type FreshPrice = { continueUsd: number; freshUsd: number; savedUsd: numb
 export const DEFAULT_REMAINING_REQUESTS = 10
 
 /**
- * Doc 17 section 4.2. Over the T requests left: continuing reads the whole prefix each time, after a rebuild
+ * Fresh against continue, over the T requests left: continuing reads the whole prefix each time, after a rebuild
  * if the cache is cold. Fresh writes the small prefix once, then reads it. New tokens per request are the same
  * either way and left out. The prefix grows as the task goes, in both, so this understates neither side.
  */

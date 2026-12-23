@@ -1,5 +1,5 @@
 // Cheaper helpers: which model a new helper should run on. A rule, no model call.
-// Evidence (doc 16, S1 and doc 20): Sonnet helpers under Opus "scored about the same" at about a third less.
+// Why: in the authors' own tests, Sonnet helpers under an Opus chat scored about the same at about a third less cost.
 // Haiku helpers on coding lost about 4 points of pass rate, so Haiku gets short read-only lookups only.
 import { tier } from './prices.ts'
 

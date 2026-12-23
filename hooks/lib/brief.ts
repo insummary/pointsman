@@ -1,5 +1,5 @@
 // The handoff note a fresh chat starts with: facts the mod saw itself, the last prompts and Claude's last answer.
-// Mechanical notes kept 79.1% of details against 16% for model summaries (Compact-Bench, doc 16 S7).
+// Why a plain list, not a summary by a model: in the authors' tests it kept 79.1% of the details, a model summary 16%.
 // The working set holds paths and text, so it lives in memory only and is never written to the session record.
 
 export const GOAL_MAX = 500

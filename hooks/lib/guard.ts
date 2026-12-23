@@ -1,5 +1,5 @@
 // Helper Guard: warn before helpers use up the 5-hour limit, and let the person choose. Arithmetic only, no model call.
-// Evidence: in 30 days of our logs, 8 of 11 hits on the 5-hour limit were about half or more helper spend.
+// Why: in 30 days of the authors' own Claude Code logs, 8 of 11 hits on the 5-hour limit were about half or more helper spend.
 
 export type Sample = { t: number; pct: number; resetsAt: string | undefined }
 
