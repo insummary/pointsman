@@ -1,6 +1,6 @@
 {
   "name": "pointsman",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shows where your Claude Code usage goes, chat by chat, cuts the biggest leaks while you work (expensive helpers, giant chats, cold caches), lists tools you never use, and measures what it saved.",
   "userConfig": {
     "mode": {
@@ -66,6 +66,8 @@
   "author": {
     "name": "InSummary"
   },
+  "homepage": "https://pointsman.ai",
+  "repository": "https://github.com/insummary/pointsman",
   "license": "Apache-2.0",
   "types": "./types/index.d.ts"
 }
