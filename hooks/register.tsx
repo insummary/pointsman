@@ -16,7 +16,7 @@ import { impact, impactLines, type Impact } from './lib/impact.ts'
 import { addMessageTokens, fitPills, LINE_COLORS, linePills } from './lib/line.ts'
 import { MOD_VERSION, addModCost, addUsage, closeTask, currentTask, newSession, notePoints, openTask, readRecord, type ActionId, type Arm, type HelperRecord, type Mode, type SessionRecord, type TaskRecord, type Why } from './lib/ledger.ts'
 import { inputRates, priceUsage, writeMultiplier } from './lib/prices.ts'
-import { ACTION_NAMES, busiest, barCells, chatCells, chatFacts, chatHead, chatsText, chatText, CHATS_SHOWN, clockTime, dayAxis, dayColumns, headline, helperLine, LEAK_NAMES, leakLines, money, NOTE, percent, PLACES_SHOWN, proofLines, reportText, savedHere, sessionSummary, statusText, stepNote, stepRows, taskLine, traceText, trimLines, WHY_TEXT, windowText, type ReportParts } from './lib/report.ts'
+import { ACTION_NAMES, busiest, barCells, chatCells, chatFacts, chatHead, chatsText, chatText, CHATS_SHOWN, clockTime, dayAxis, dayColumns, headline, helperLine, LEAK_NAMES, leakLines, money, NOTE, percent, PLACES_SHOWN, proofLines, reportText, savedHere, TEAM_AUDIT_TEXT, TEAM_AUDIT_URL, sessionSummary, statusText, stepNote, stepRows, taskLine, traceText, trimLines, WHY_TEXT, windowText, type ReportParts } from './lib/report.ts'
 import { compare, shouldRollback } from './lib/stats.ts'
 import { carryShare, unused, type Unused } from './lib/trim.ts'
 
@@ -1430,7 +1430,7 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'Pane', requestId: REPORT_PANE }, async ($, e) => {
-    const { Box, Text, Button } = $.ui.resolve(e)
+    const { Box, Text, Button, Link } = $.ui.resolve(e)
     const v = await read($, reportView)
     const chat = await read($, chatView)
     const tab = await read($, reportTab)
@@ -1557,6 +1557,7 @@ export const register: Register = (on, options) => {
         <Box marginTop={1}><Text bold>{v.headline}</Text></Box>
         <Text>{v.facts} <Text dimColor>{v.note}</Text></Text>
         {page}
+        <Box marginTop={1}><Text dimColor><Link href={TEAM_AUDIT_URL}>{TEAM_AUDIT_TEXT}</Link></Text></Box>
       </Box>
     )
   })

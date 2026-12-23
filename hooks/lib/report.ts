@@ -196,6 +196,11 @@ export function proofLines(c: Comparison, rollback: string | undefined): string[
 export type ReportParts = { month: Month; trim: readonly Unused[]; carried: number; impact: Impact; proof: Comparison; rollback: string | undefined; showMoney: boolean }
 
 export const NOTE = 'Worked out from your own logs at list price, not tested: it is the most you could hope for.'
+// The plugin's one web address. It is only shown: the plugin never opens it or sends anything to it, and a click
+// opens it in the person's own browser. The tags tell pointsman.ai the visit came from this report.
+// scripts/check-network.sh allows this line and no other.
+export const TEAM_AUDIT_URL = 'https://pointsman.ai/?utm_source=pointsman-plugin&utm_medium=report'
+export const TEAM_AUDIT_TEXT = 'See this for your whole team, with a free audit at pointsman.ai'
 export const CHATS_SHOWN = 15
 export const PLACES_SHOWN = 10
 
@@ -293,6 +298,7 @@ export function reportText(p: ReportParts): string {
     out.push('', 'TOOLS YOU NEVER USE', ...trimLines(p.trim, p.carried).map(l => `  ${l}`))
   }
   out.push('', 'WHAT POINTSMAN DID', ...impactLines(p.impact).map(l => `  ${l}`), ...proofLines(p.proof, p.rollback).map(l => `  ${l}`))
+  out.push('', `${TEAM_AUDIT_TEXT} (${TEAM_AUDIT_URL})`)
   return out.join('\n')
 }
 

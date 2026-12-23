@@ -74,7 +74,15 @@ if [ -n "$fork" ] && [ "$fork" != '$.model.fork (via warmTick)' ]; then
 fi
 
 # Web addresses in code or manifests (the README and LICENSE may link out; they run nothing).
-if urls=$(grep -rnE 'https?://|wss?://' hooks types .claude-plugin/*.json --include='*.ts' --include='*.tsx' --include='*.json' 2>/dev/null); then
+# Three are allowed, each exactly as written: the manifest's homepage and repository, which Claude Code shows
+# in its plugin list, and the report's link to pointsman.ai, which is drawn and opened only by the person's click.
+ALLOWED_URLS='
+.claude-plugin/plugin.json:  "homepage": "https://pointsman.ai",
+.claude-plugin/plugin.json:  "repository": "https://github.com/insummary/pointsman",
+hooks/lib/report.ts:export const TEAM_AUDIT_URL = '\''https://pointsman.ai/?utm_source=pointsman-plugin&utm_medium=report'\''
+'
+if urls=$(grep -rnE 'https?://|wss?://' hooks types .claude-plugin/*.json --include='*.ts' --include='*.tsx' --include='*.json' 2>/dev/null \
+    | sed -E 's/^([^:]+):[0-9]+:/\1:/' | grep -vxF "$ALLOWED_URLS" | grep -v '^$'); then
   echo 'check-network: web addresses found:'
   echo "$urls"
   fail=1

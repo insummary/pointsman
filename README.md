@@ -3,6 +3,8 @@
 A Claude Code plugin that shows where your usage goes, cuts the biggest waste while you work, and measures what it saved.
 It works for any kind of work, not only code.
 
+Free, and for one person on their own computer. For a whole team's spend, see [pointsman.ai](https://pointsman.ai).
+
 ## What it does
 
 **Shows you**
@@ -101,7 +103,8 @@ Change them in `/config`. Every feature is on by default except `warm_cache`.
 ## Privacy
 
 Pointsman makes no network requests. Nothing goes to InSummary, to any analytics or error service, or anywhere else.
-It runs no programs and calls no MCP servers. You can check this yourself: see [Checking the no-network promise](#checking-the-no-network-promise).
+It runs no programs and calls no MCP servers.
+The report ends with one link to pointsman.ai. The plugin only shows it: nothing is sent unless you click it, and then your browser opens the page like any other link. The link tells the site the visit came from the report, nothing more. You can check this yourself: see [Checking the no-network promise](#checking-the-no-network-promise).
 
 **What it keeps, all on your computer:**
 
@@ -121,7 +124,7 @@ To build the report it reads the chat logs Claude Code already keeps on your com
 
 Two checks hold every version to it:
 
-- `scripts/check-network.sh` asks `claude plugin validate` for every call the plugin makes and fails on any call not on its short allowed list, such as a web request, a program run or an MCP or model call. The keep-warm message is the only exception, allowed from one function. It also fails on any web address in the code.
+- `scripts/check-network.sh` asks `claude plugin validate` for every call the plugin makes and fails on any call not on its short allowed list, such as a web request, a program run or an MCP or model call. The keep-warm message is the only exception, allowed from one function. It also fails on any web address in the code, except three it lists exactly: the homepage and repository in `plugin.json`, and the report's link.
 - The tests stand in for Claude Code and trap every call that could reach the network. One test runs a busy chat under those traps with the default settings, with everything on, and in shadow mode. Every test that reads what the plugin saved also checks that no trapped call was made.
 
 ## Develop
