@@ -1,0 +1,13 @@
+{
+  "name": "pointsman",
+  "owner": {
+    "name": "InSummary"
+  },
+  "plugins": [
+    {
+      "name": "pointsman",
+      "source": "./"
+    }
+  ],
+  "description": "pointsman: see where your Claude Code usage goes, fix the biggest leaks while you work, and measure what it saved."
+}

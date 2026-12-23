@@ -1,0 +1,71 @@
+{
+  "name": "pointsman",
+  "version": "0.1.0",
+  "description": "Shows where your Claude Code usage goes, chat by chat, cuts the biggest leaks while you work (expensive helpers, giant chats, cold caches), lists tools you never use, and measures what it saved.",
+  "userConfig": {
+    "mode": {
+      "type": "string",
+      "title": "Mode",
+      "description": "on: Pointsman acts. shadow: it only notes what it would do. off: nothing is recorded.",
+      "options": [
+        "on",
+        "shadow",
+        "off"
+      ],
+      "default": "on"
+    },
+    "cheaper_helpers": {
+      "type": "boolean",
+      "title": "Cheaper helpers",
+      "description": "Run look-up helpers on Haiku, and general and planning helpers on Sonnet when your main model is Opus or Fable. A model you or Claude named is not changed.",
+      "default": true
+    },
+    "helper_guard": {
+      "type": "boolean",
+      "title": "Helper Guard",
+      "description": "Ask before helpers use up your 5-hour limit, or before the 10th helper in one turn when you pay per token.",
+      "default": true
+    },
+    "fresh_chat": {
+      "type": "boolean",
+      "title": "Fresh chat",
+      "description": "Offer a clean chat with a handoff note when new work starts in a big chat, when a big chat has gone cold, or when a chat passes 300K tokens.",
+      "default": true
+    },
+    "warm_cache": {
+      "type": "boolean",
+      "title": "Warm cache",
+      "description": "Off by default. On: keep big chats warm over short breaks by sending a few tiny requests to Claude on your account. These requests are the only ones the plugin ever sends.",
+      "default": false
+    },
+    "hour_cache": {
+      "type": "boolean",
+      "title": "1-hour cache suggestion",
+      "description": "When you pay per token and your breaks often run 5 to 60 minutes, ask once whether to turn on Claude Code's 1-hour prompt cache. Sends nothing: it only asks, then changes the setting if you say yes.",
+      "default": true
+    },
+    "tool_trim": {
+      "type": "boolean",
+      "title": "Tool trim",
+      "description": "List connected tools and plugins you have not used in 30 days. Advice only, nothing is turned off for you.",
+      "default": true
+    },
+    "status_line": {
+      "type": "boolean",
+      "title": "Status line",
+      "description": "Show context, 5-hour limit, tokens per message and cache expiry under the prompt. Your own status line, if you have one, stays above it.",
+      "default": true
+    },
+    "control_percent": {
+      "type": "number",
+      "title": "Comparison chats percent",
+      "description": "Share of chats in which Pointsman only watches, so its savings can be measured. 0 to 50.",
+      "default": 10
+    }
+  },
+  "author": {
+    "name": "InSummary"
+  },
+  "license": "Apache-2.0",
+  "types": "./types/index.d.ts"
+}
