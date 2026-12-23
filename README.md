@@ -51,7 +51,7 @@ The install may print two notes. Neither is an error:
 - **"userConfig options not yet set"**: every setting has a default.
 - **"A hook may approve or rewrite every tool call"**: Claude Code says this of any plugin that listens to tool calls. This one only notes which files were read or edited and which tests and commits ran. It never approves, blocks or changes a tool call.
 
-Restart Claude Code. There is nothing to set up. Checked on Claude Code 2.1.356.
+Restart Claude Code. There is nothing to set up. Checked on Claude Code 2.1.352.
 
 If you use more than one Claude login (`CLAUDE_CONFIG_DIR`), install it in each one you want it in.
 

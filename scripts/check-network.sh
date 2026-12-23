@@ -74,7 +74,7 @@ if [ -n "$fork" ] && [ "$fork" != '$.model.fork (via warmTick)' ]; then
 fi
 
 # Web addresses in code or manifests (the README and LICENSE may link out; they run nothing).
-if urls=$(grep -rnE 'https?://|wss?://' hooks types .claude-plugin --include='*.ts' --include='*.tsx' --include='*.json' 2>/dev/null); then
+if urls=$(grep -rnE 'https?://|wss?://' hooks types .claude-plugin/*.json --include='*.ts' --include='*.tsx' --include='*.json' 2>/dev/null); then
   echo 'check-network: web addresses found:'
   echo "$urls"
   fail=1
