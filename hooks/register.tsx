@@ -989,6 +989,12 @@ async function makeReport(st: State, $: $): Promise<ReportParts> {
     rollback: st.rollback,
     // On a plan the list price is not what the person pays: money shows only once a finished turn proved there is none.
     showMoney: (await $.store.get('hasPlan')) === false,
+    setup: {
+      mode: st.cfg.configured,
+      helpers: st.cfg.enabled.has('cheaper-helpers'),
+      fresh: st.cfg.enabled.has('fresh-chat'),
+      warm: st.cfg.enabled.has('keep-warm'),
+    },
   }
   await update($, reportView, () => viewOf(parts))
   return parts
@@ -1002,7 +1008,7 @@ function viewOf(p: ReportParts): ReportView {
     headline: headline(m),
     note: NOTE,
     facts: `${chatsText(m.chats.length)}. The top 10 took ${percent(m.topTenShare)} of your spend.${p.showMoney ? ` List price: ${money(m.total)}.` : ''}`,
-    leaks: leakLines(m),
+    leaks: leakLines(m, p.setup),
     saves: { helpers: m.saves.helpers, big: m.saves.big, reload: m.saves.reload },
     kinds: m.kinds.map(k => ({ name: KIND_NAMES[k.kind], chats: k.chats, share: k.share, saves: k.saves })),
     places: m.places.slice(0, PLACES_SHOWN).map(p => ({ name: p.place === '' ? 'No folder' : p.place, chats: p.chats, share: p.share, saves: p.saves })),

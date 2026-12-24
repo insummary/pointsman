@@ -4,6 +4,8 @@ import type { ActionId, SessionRecord } from './ledger.ts'
 
 export type Impact = {
   sessions: number
+  /** Every helper that started, moved or not. */
+  helpersRan: number
   helpersMoved: number
   helpersSaved: number
   guardAsks: number
@@ -21,13 +23,14 @@ export type Impact = {
 }
 
 export function impact(sessions: readonly SessionRecord[], since: number): Impact {
-  const i: Impact = { sessions: 0, helpersMoved: 0, helpersSaved: 0, guardAsks: 0, freshStarts: 0, freshSaved: 0, warmReturns: 0, warmSaved: 0, ownCost: 0, spent: 0, net: 0, share: 0 }
+  const i: Impact = { sessions: 0, helpersRan: 0, helpersMoved: 0, helpersSaved: 0, guardAsks: 0, freshStarts: 0, freshSaved: 0, warmReturns: 0, warmSaved: 0, ownCost: 0, spent: 0, net: 0, share: 0 }
   for (const s of sessions) {
     const tasks = s.tasks.filter(t => t.openedAt >= since)
     if (tasks.length > 0) i.sessions += 1
     for (const t of tasks) {
       i.spent += t.cost
       i.ownCost += t.modCost
+      i.helpersRan += t.helpers.length
       for (const h of t.helpers) {
         if (!h.applied) continue
         i.helpersMoved += 1
@@ -66,6 +69,8 @@ export function impactLines(i: Impact): string[] {
   if (i.warmReturns > 0) out.push(`Kept the chat warm for ${n(i.warmReturns, 'return')}: about ${pct(i.warmSaved)} saved`)
   if (i.ownCost > 0) out.push(`Pointsman's own requests: ${pct(i.ownCost)} spent`)
   if (i.guardAsks > 0) out.push(`Asked you about helpers ${n(i.guardAsks, 'time')}`)
-  if (out.length === 0) return [`Watched ${n(i.sessions, 'chat')}. Nothing needed changing.`]
+  // Say why there is no helper saving, so an empty tab is not read as "helpers saved nothing".
+  if (i.helpersMoved === 0) out.push(i.helpersRan === 0 ? 'No helpers ran yet, so none were moved to a cheaper model' : `${n(i.helpersRan, 'helper')} ran and stayed on the model Claude chose for ${i.helpersRan === 1 ? 'it' : 'them'}`)
+  if (i.helpersMoved === 0 && i.freshStarts === 0 && i.warmReturns === 0) return [`Watched ${n(i.sessions, 'chat')}. Nothing saved yet.`, ...out]
   return [...out, `In ${n(i.sessions, 'chat')} so far: about ${(100 * i.share).toFixed(1)}% less than without Pointsman (estimated from the same tokens at list price)`]
 }

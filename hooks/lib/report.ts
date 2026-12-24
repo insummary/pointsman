@@ -138,11 +138,16 @@ export function sessionSummary(s: SessionRecord, windows: Windows, now: number):
 
 export const LEAK_NAMES: Readonly<Record<Leak, string>> = { helpers: 'Expensive helpers', big: 'Giant chat', reload: 'Reloaded after breaks', none: 'No big leak' }
 
-/** What Pointsman does about each leak from now on. */
-const LEAK_FIX: Readonly<Record<Exclude<Leak, 'none'>, string>> = {
-  helpers: 'Pointsman now moves helpers to cheaper models',
-  big: 'Pointsman now offers a fresh chat for new work and at 300K',
-  reload: 'Pointsman now keeps big chats warm over short breaks',
+/** What Pointsman is set to do, so the report never claims a fix that is switched off. */
+export type Setup = { mode: 'on' | 'shadow' | 'off'; helpers: boolean; fresh: boolean; warm: boolean }
+
+/** What Pointsman does about each leak from now on, as it is set up. */
+export function leakFix(leak: Exclude<Leak, 'none'>, s: Setup): string {
+  if (s.mode !== 'on') return `Pointsman only notes this (mode: ${s.mode}). Set mode to on in /config`
+  if (leak === 'helpers') return s.helpers ? 'Pointsman now moves helpers to cheaper models' : 'Turn on cheaper_helpers in /config to move helpers to cheaper models'
+  if (leak === 'big') return s.fresh ? 'Pointsman now offers a fresh chat for new work and at 300K' : 'Turn on fresh_chat in /config for a fresh chat at 300K'
+  if (s.warm) return 'Pointsman now keeps big chats warm over short breaks'
+  return s.fresh ? 'Pointsman offers a fresh chat after long breaks. Turn on warm_cache in /config to keep big chats warm' : 'Turn on warm_cache in /config to keep big chats warm over short breaks'
 }
 
 /** The one thing to do differently next time. */
@@ -159,8 +164,8 @@ export function headline(m: Month): string {
 }
 
 /** The leaks of the whole period, biggest first. */
-export function leakLines(m: Month): Array<{ leak: Exclude<Leak, 'none'>; name: string; share: number; fix: string }> {
-  return (['helpers', 'big', 'reload'] as const).map(k => ({ leak: k, name: LEAK_NAMES[k], share: m.saves[k], fix: LEAK_FIX[k] })).filter(x => x.share >= 0.001).sort((a, b) => b.share - a.share)
+export function leakLines(m: Month, setup: Setup): Array<{ leak: Exclude<Leak, 'none'>; name: string; share: number; fix: string }> {
+  return (['helpers', 'big', 'reload'] as const).map(k => ({ leak: k, name: LEAK_NAMES[k], share: m.saves[k], fix: leakFix(k, setup) })).filter(x => x.share >= 0.001).sort((a, b) => b.share - a.share)
 }
 
 export function trimLines(list: readonly Unused[], carried: number): string[] {
@@ -193,7 +198,7 @@ export function proofLines(c: Comparison, rollback: string | undefined): string[
   return out
 }
 
-export type ReportParts = { month: Month; trim: readonly Unused[]; carried: number; impact: Impact; proof: Comparison; rollback: string | undefined; showMoney: boolean }
+export type ReportParts = { month: Month; trim: readonly Unused[]; carried: number; impact: Impact; proof: Comparison; rollback: string | undefined; showMoney: boolean; setup: Setup }
 
 export const NOTE = 'Worked out from your own logs at list price, not tested: it is the most you could hope for.'
 // The plugin's one web address. It is only shown: the plugin never opens it or sends anything to it, and a click
@@ -288,7 +293,7 @@ export function reportText(p: ReportParts): string {
   const out = [headline(m)]
   if (m.chats.length > 0) {
     out.push(NOTE, '', `${chatsText(m.chats.length)}. The top 10 took ${percent(m.topTenShare)} of your spend.${p.showMoney ? ` List price: ${money(m.total)}.` : ''}`)
-    out.push('', 'WHERE IT LEAKED', ...leakLines(m).map(l => `  ${pad(l.name, 24)} up to ${percent(l.share)}`))
+    out.push('', 'WHERE IT LEAKED', ...leakLines(m, p.setup).map(l => `  ${pad(l.name, 24)} up to ${pad(percent(l.share), 6)} ${l.fix}`))
     out.push('', 'WHAT YOU WERE UP TO', ...m.kinds.map(k => `  ${pad(KIND_NAMES[k.kind], 30)} ${pad(chatsText(k.chats), 10)} ${percent(k.share)}`))
     out.push('', 'BY PROJECT', ...m.places.slice(0, PLACES_SHOWN).map(p => `  ${pad(p.place === '' ? 'No folder' : p.place, 30)} ${pad(chatsText(p.chats), 10)} ${pad(percent(p.share), 6)} could save ${percent(saveOf(p.saves) / Math.max(p.share, 1e-9))} of it`))
     out.push('', 'DAY BY DAY', ...dayColumns(m.daily, 3, 2).map(l => `  ${l}`), `  ${dayAxis(m.since, m.daily.length, 2)}`, `  ${busiest(m)}`)
