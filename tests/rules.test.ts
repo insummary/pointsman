@@ -8,7 +8,7 @@ import { addSample, choiceOf, current, OPTIONS, pace, shouldAsk, stopText, weekP
 import { impact, impactLines } from '../hooks/lib/impact.ts'
 import { openTask, notePoints, pointsUsed, readRecord, type SessionRecord } from '../hooks/lib/ledger.ts'
 import { inputRates, priceUsage } from '../hooks/lib/prices.ts'
-import { barCells, dayAxis, dayColumns, helperLine, traceText } from '../hooks/lib/report.ts'
+import { barCells, dayAxis, dayColumns, helperLine, leakFix, traceText } from '../hooks/lib/report.ts'
 import { compare, rng } from '../hooks/lib/stats.ts'
 import { carryShare, unused } from '../hooks/lib/trim.ts'
 import { session, withTasks } from './fixtures.ts'
@@ -254,6 +254,29 @@ test('impact: only what acted counts, the mod\'s own requests are taken off, and
   near(i.share, 0.2)
   expect(impactLines(i).at(-1)).toContain('about 20.0% less')
   expect(impactLines(impact([], 0))[0]).toContain('Nothing yet')
+})
+
+test('impact: with nothing saved, says whether any helpers ran instead of "nothing needed changing"', () => {
+  const quiet = withTasks(session('q', 'treatment', { now: 1000 }), [[8, 'finished', 'commit']])
+  expect(impactLines(impact([quiet], 0))).toEqual(['Watched 1 chat. Nothing saved yet.', 'No helpers ran yet, so none were moved to a cheaper model'])
+  const kept = withTasks(session('k', 'treatment', { now: 1000 }), [[8, 'finished', 'commit']])
+  const helper = { agentKey: 'a', agentType: 'Explore', parentModel: 'claude-haiku-5-5', chosen: undefined, applied: false, reason: '', resolved: undefined, ranOn: undefined, requests: 1, cost: 1 }
+  kept.tasks[0]?.helpers.push(helper, { ...helper, agentKey: 'b' })
+  expect(impactLines(impact([kept], 0))[1]).toBe('2 helpers ran and stayed on the model Claude chose for them')
+})
+
+test('report: a leak\'s fix names only what is switched on, and says how to turn on the rest', () => {
+  const all = { mode: 'on' as const, helpers: true, fresh: true, warm: true }
+  expect(leakFix('reload', all)).toBe('Pointsman now keeps big chats warm over short breaks')
+  // Warm cache is off by default: the report must not claim it.
+  const byDefault = { ...all, warm: false }
+  expect(leakFix('reload', byDefault)).not.toContain('now keeps')
+  expect(leakFix('reload', byDefault)).toContain('warm_cache in /config')
+  expect(leakFix('reload', { ...byDefault, fresh: false })).toBe('Turn on warm_cache in /config to keep big chats warm over short breaks')
+  expect(leakFix('helpers', byDefault)).toBe('Pointsman now moves helpers to cheaper models')
+  expect(leakFix('helpers', { ...all, helpers: false })).toContain('cheaper_helpers in /config')
+  expect(leakFix('big', { ...all, fresh: false })).toContain('fresh_chat in /config')
+  for (const leak of ['helpers', 'big', 'reload'] as const) expect(leakFix(leak, { ...all, mode: 'shadow' })).toContain('only notes this')
 })
 
 /** 20 chains a side at cost `a` or `b` per finished task, with a little spread. */
