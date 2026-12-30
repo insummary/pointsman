@@ -541,7 +541,7 @@ test('chat report: ends with the offer of Pointsman for teams, its one link show
   logs(w)
   await $.session.start(START)
   const text = (await report($, w, 'report')).text ?? ''
-  expect(text.trimEnd().endsWith('Start with a free 3-week audit at pointsman.ai (https://pointsman.ai/?utm_source=pointsman-plugin&utm_medium=report&utm_content=none)')).toBe(true)
+  expect(text.trimEnd().endsWith('Start with a free audit of your team’s Claude Code logs at pointsman.ai (https://pointsman.ai/?utm_source=pointsman-plugin&utm_medium=report&utm_content=none)')).toBe(true)
   expect(text.match(/https?:\/\//g)?.length).toBe(1)
 })
 

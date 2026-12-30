@@ -220,7 +220,7 @@ export function teamPitch(i: Impact, c: Comparison, rollback: string | undefined
   const offer = lead === ''
     ? 'Pointsman for teams cuts this waste for everyone on your team and proves every saving.'
     : 'Pointsman for teams does the same for everyone on your team, and proves every saving.'
-  return { text: [lead, offer, 'Start with a free 3-week audit at pointsman.ai'].filter(Boolean).join(' '), url: `${TEAM_AUDIT_URL}&utm_content=${content}` }
+  return { text: [lead, offer, 'Start with a free audit of your team’s Claude Code logs at pointsman.ai'].filter(Boolean).join(' '), url: `${TEAM_AUDIT_URL}&utm_content=${content}` }
 }
 export const CHATS_SHOWN = 15
 export const PLACES_SHOWN = 10

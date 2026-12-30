@@ -184,13 +184,13 @@ const saved = (share: number) => ({ ...impact([], 0), sessions: 4, net: share, s
 
 test('team offer: leads with a proven saving, then an estimated one, else makes no claim', () => {
   const proven = teamPitch(saved(0.1), proof({ verdict: 'saving', costChangePct: { estimate: -21.6, low: -30, high: -12 } }), undefined)
-  expect(proven.text).toBe('Proven here: about 22% less per finished task, with quality held. Pointsman for teams does the same for everyone on your team, and proves every saving. Start with a free 3-week audit at pointsman.ai')
+  expect(proven.text).toBe('Proven here: about 22% less per finished task, with quality held. Pointsman for teams does the same for everyone on your team, and proves every saving. Start with a free audit of your team’s Claude Code logs at pointsman.ai')
   expect(proven.url).toBe(`${TEAM_AUDIT_URL}&utm_content=proven`)
   const estimated = teamPitch(saved(0.18), proof(), undefined)
   expect(estimated.text.startsWith('Pointsman saved you about 18% so far. ')).toBe(true)
   expect(estimated.url.endsWith('&utm_content=estimated')).toBe(true)
   const none = teamPitch(impact([], 0), proof(), undefined)
-  expect(none.text).toBe('Pointsman for teams cuts this waste for everyone on your team and proves every saving. Start with a free 3-week audit at pointsman.ai')
+  expect(none.text).toBe('Pointsman for teams cuts this waste for everyone on your team and proves every saving. Start with a free audit of your team’s Claude Code logs at pointsman.ai')
   expect(none.url.endsWith('&utm_content=none')).toBe(true)
 })
 
