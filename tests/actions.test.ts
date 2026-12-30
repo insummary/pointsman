@@ -536,12 +536,12 @@ test('chat report: dollars only for a person paying per token, never before that
   expect((await report($, w, 'report')).text).not.toContain('List price: $')
 })
 
-test('chat report: ends with the one link to pointsman.ai, shown and never opened', { options: ALL }, async ($, on) => {
+test('chat report: ends with the offer of Pointsman for teams, its one link shown and never opened', { options: ALL }, async ($, on) => {
   const w = world(on)
   logs(w)
   await $.session.start(START)
   const text = (await report($, w, 'report')).text ?? ''
-  expect(text.trimEnd().endsWith('See this for your whole team, with a free audit at pointsman.ai (https://pointsman.ai/?utm_source=pointsman-plugin&utm_medium=report)')).toBe(true)
+  expect(text.trimEnd().endsWith('Start with a free 3-week audit at pointsman.ai (https://pointsman.ai/?utm_source=pointsman-plugin&utm_medium=report&utm_content=none)')).toBe(true)
   expect(text.match(/https?:\/\//g)?.length).toBe(1)
 })
 
@@ -579,7 +579,7 @@ test('chat report: the pane draws it, and pressing a chat opens that chat', { op
   expect(await ui.find({ type: 'Text', text: /^You could have saved up to/ })).toBeDefined()
   // The one link, drawn for the person to click; the plugin never opens it.
   const link = await ui.find({ type: 'Link' } as never) as { props?: { href?: string } } | undefined
-  expect(link?.props?.href).toBe('https://pointsman.ai/?utm_source=pointsman-plugin&utm_medium=report')
+  expect(link?.props?.href).toBe('https://pointsman.ai/?utm_source=pointsman-plugin&utm_medium=report&utm_content=none')
   // Never stuck on screen: a button closes it, and so does going on with the work.
   expect(w.closed).toEqual([])
   await ui.press({ key: 'close' })

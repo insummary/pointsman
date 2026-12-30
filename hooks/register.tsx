@@ -16,7 +16,7 @@ import { impact, impactLines, type Impact } from './lib/impact.ts'
 import { addMessageTokens, fitPills, LINE_COLORS, linePills } from './lib/line.ts'
 import { MOD_VERSION, addModCost, addUsage, closeTask, currentTask, newSession, notePoints, openTask, readRecord, type ActionId, type Arm, type HelperRecord, type Mode, type SessionRecord, type TaskRecord, type Why } from './lib/ledger.ts'
 import { inputRates, priceUsage, writeMultiplier } from './lib/prices.ts'
-import { ACTION_NAMES, busiest, barCells, chatCells, chatFacts, chatHead, chatsText, chatText, CHATS_SHOWN, clockTime, dayAxis, dayColumns, headline, helperLine, LEAK_NAMES, leakLines, money, NOTE, percent, PLACES_SHOWN, proofLines, reportText, savedHere, TEAM_AUDIT_TEXT, TEAM_AUDIT_URL, sessionSummary, statusText, stepNote, stepRows, taskLine, traceText, trimLines, WHY_TEXT, windowText, type ReportParts } from './lib/report.ts'
+import { ACTION_NAMES, busiest, barCells, chatCells, chatFacts, chatHead, chatsText, chatText, CHATS_SHOWN, clockTime, dayAxis, dayColumns, headline, helperLine, LEAK_NAMES, leakLines, money, NOTE, percent, PLACES_SHOWN, proofLines, reportText, savedHere, teamPitch, sessionSummary, statusText, stepNote, stepRows, taskLine, traceText, trimLines, WHY_TEXT, windowText, type ReportParts } from './lib/report.ts'
 import { compare, shouldRollback } from './lib/stats.ts'
 import { carryShare, unused, type Unused } from './lib/trim.ts'
 
@@ -55,7 +55,7 @@ const COLORS = { clean: '#338ced', helpers: '#e76624', big: '#00a888', reload: '
 const LEAKS = ['helpers', 'big', 'reload'] as const
 
 const EMPTY_PANE: PaneData = { task: 'No task yet.', helpers: [], limits: [], actions: [] }
-const EMPTY_REPORT: ReportView = { status: 'Reading your last 30 days...', note: '', facts: '', leaks: [], saves: { helpers: 0, big: 0, reload: 0 }, kinds: [], places: [], daily: [], since: 0, busiest: '', chats: [], trim: [], did: [] }
+const EMPTY_REPORT: ReportView = { status: 'Reading your last 30 days...', note: '', facts: '', leaks: [], saves: { helpers: 0, big: 0, reload: 0 }, kinds: [], places: [], daily: [], since: 0, busiest: '', chats: [], trim: [], did: [], pitch: { text: '', url: '' } }
 const NO_CHAT: ChatView = { title: '', facts: [], status: '', note: '', steps: [] }
 // Change the tag when a value's fields change: one an earlier version stored is then read as empty.
 const pane = atom({ plugin: 'pointsman', key: 'pane' } as const, EMPTY_PANE, { shape: 'pane-1' })
@@ -1018,6 +1018,7 @@ function viewOf(p: ReportParts): ReportView {
     chats: m.chats.slice(0, CHATS_SHOWN),
     trim: trimLines(p.trim, p.carried),
     did: [...impactLines(p.impact), ...proofLines(p.proof, p.rollback)],
+    pitch: teamPitch(p.impact, p.proof, p.rollback),
   }
 }
 
@@ -1563,7 +1564,7 @@ export const register: Register = (on, options) => {
         <Box marginTop={1}><Text bold>{v.headline}</Text></Box>
         <Text>{v.facts} <Text dimColor>{v.note}</Text></Text>
         {page}
-        <Box marginTop={1}><Text dimColor><Link href={TEAM_AUDIT_URL}>{TEAM_AUDIT_TEXT}</Link></Text></Box>
+        {v.pitch.text !== '' && <Box marginTop={1}><Text color={COLORS.clean}><Link href={v.pitch.url}>{v.pitch.text}</Link></Text></Box>}
       </Box>
     )
   })
