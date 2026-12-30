@@ -205,7 +205,23 @@ export const NOTE = 'Worked out from your own logs at list price, not tested: it
 // opens it in the person's own browser. The tags tell pointsman.ai the visit came from this report.
 // scripts/check-network.sh allows this line and no other.
 export const TEAM_AUDIT_URL = 'https://pointsman.ai/?utm_source=pointsman-plugin&utm_medium=report'
-export const TEAM_AUDIT_TEXT = 'See this for your whole team, with a free audit at pointsman.ai'
+
+export type TeamPitch = { text: string; url: string }
+
+/** The line offering Pointsman for teams, led by what Pointsman did here when there is something true to say.
+ *  Percentages only, so it reads the same on a plan. `utm_content` tells pointsman.ai which version was clicked. */
+export function teamPitch(i: Impact, c: Comparison, rollback: string | undefined): TeamPitch {
+  const doubtful = c.verdict === 'costlier' || c.qualityRisk || rollback !== undefined
+  const proven = !doubtful && c.verdict === 'saving' && c.costChangePct !== undefined ? Math.round(-c.costChangePct.estimate) : 0
+  const estimated = !doubtful && i.net > 0 ? Math.round(100 * i.share) : 0
+  const [lead, content] = proven >= 1 ? [`Proven here: about ${proven}% less per finished task, with quality held.`, 'proven']
+    : estimated >= 1 ? [`Pointsman saved you about ${estimated}% so far.`, 'estimated']
+    : ['', 'none']
+  const offer = lead === ''
+    ? 'Pointsman for teams cuts this waste for everyone on your team and proves every saving.'
+    : 'Pointsman for teams does the same for everyone on your team, and proves every saving.'
+  return { text: [lead, offer, 'Start with a free audit of your team’s Claude Code logs at pointsman.ai'].filter(Boolean).join(' '), url: `${TEAM_AUDIT_URL}&utm_content=${content}` }
+}
 export const CHATS_SHOWN = 15
 export const PLACES_SHOWN = 10
 
@@ -303,7 +319,8 @@ export function reportText(p: ReportParts): string {
     out.push('', 'TOOLS YOU NEVER USE', ...trimLines(p.trim, p.carried).map(l => `  ${l}`))
   }
   out.push('', 'WHAT POINTSMAN DID', ...impactLines(p.impact).map(l => `  ${l}`), ...proofLines(p.proof, p.rollback).map(l => `  ${l}`))
-  out.push('', `${TEAM_AUDIT_TEXT} (${TEAM_AUDIT_URL})`)
+  const pitch = teamPitch(p.impact, p.proof, p.rollback)
+  out.push('', `${pitch.text} (${pitch.url})`)
   return out.join('\n')
 }
 

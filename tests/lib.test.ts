@@ -3,7 +3,9 @@ import { isCommitCommand, isTestCommand, passedAfterLastEdit, testPassed, emptyW
 import { addOutcome, chooseHelperModel, GUARD_REASON, GUARD_WINDOW, guardBlocks, OUTCOME_LIFE_MS, type SpawnFacts } from '../hooks/lib/helper.ts'
 import { addUsage, openTask, type SessionRecord } from '../hooks/lib/ledger.ts'
 import { family, priceUsage } from '../hooks/lib/prices.ts'
-import { compare, rng, summarize } from '../hooks/lib/stats.ts'
+import { impact } from '../hooks/lib/impact.ts'
+import { teamPitch, TEAM_AUDIT_URL } from '../hooks/lib/report.ts'
+import { compare, rng, summarize, type ArmSummary, type Comparison } from '../hooks/lib/stats.ts'
 import { session, withTasks } from './fixtures.ts'
 
 /** The kit has no toBeCloseTo: equal within a tolerance. */
@@ -174,4 +176,33 @@ test('cheaper helpers: asked for by the person, it covers their own agent types 
   expect(chooseHelperModel(spawn({ ...own, askedModel: 'opus' })).kind).toBe('keep')
   expect(chooseHelperModel(spawn({ ...own, isFork: true })).kind).toBe('keep')
   expect(chooseHelperModel(spawn({ ...own, parentModel: 'claude-sonnet-5-6' })).kind).toBe('keep')
+})
+
+const ARM: ArmSummary = { chains: 30, tasks: 30, finished: 24, strict: 20, cost: 10, costPerFinished: 0.4, finishedRate: 0.8, strictRate: 0.67 }
+const proof = (over: Partial<Comparison> = {}): Comparison => ({ treatment: ARM, control: ARM, level: 0.95, costChangePct: undefined, finishedChangePts: undefined, strictChangePts: undefined, usable: 1, verdict: 'not enough data', qualityRisk: false, ...over })
+const saved = (share: number) => ({ ...impact([], 0), sessions: 4, net: share, share })
+
+test('team offer: leads with a proven saving, then an estimated one, else makes no claim', () => {
+  const proven = teamPitch(saved(0.1), proof({ verdict: 'saving', costChangePct: { estimate: -21.6, low: -30, high: -12 } }), undefined)
+  expect(proven.text).toBe('Proven here: about 22% less per finished task, with quality held. Pointsman for teams does the same for everyone on your team, and proves every saving. Start with a free audit of your team’s Claude Code logs at pointsman.ai')
+  expect(proven.url).toBe(`${TEAM_AUDIT_URL}&utm_content=proven`)
+  const estimated = teamPitch(saved(0.18), proof(), undefined)
+  expect(estimated.text.startsWith('Pointsman saved you about 18% so far. ')).toBe(true)
+  expect(estimated.url.endsWith('&utm_content=estimated')).toBe(true)
+  const none = teamPitch(impact([], 0), proof(), undefined)
+  expect(none.text).toBe('Pointsman for teams cuts this waste for everyone on your team and proves every saving. Start with a free audit of your team’s Claude Code logs at pointsman.ai')
+  expect(none.url.endsWith('&utm_content=none')).toBe(true)
+})
+
+test('team offer: claims no saving when Pointsman cost more, finished fewer tasks or was rolled back', () => {
+  for (const [c, rollback] of [
+    [proof({ verdict: 'costlier' }), undefined],
+    [proof({ verdict: 'saving', costChangePct: { estimate: -20, low: -25, high: -15 }, qualityRisk: true }), undefined],
+    [proof(), '20 Dec'],
+  ] as const) {
+    const pitch = teamPitch(saved(0.2), c, rollback)
+    expect(pitch.text.startsWith('Pointsman for teams cuts this waste')).toBe(true)
+    expect(pitch.url.endsWith('&utm_content=none')).toBe(true)
+  }
+  expect(teamPitch(saved(0.004), proof(), undefined).url.endsWith('&utm_content=none')).toBe(true)   // under 1% says nothing
 })

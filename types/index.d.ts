@@ -44,6 +44,8 @@ export type ReportView = {
   chats: ChatRowView[]
   trim: string[]
   did: string[]
+  /** The offer of Pointsman for teams, under every tab; empty until the report is read. */
+  pitch: { text: string; url: string }
 }
 
 /** The chat opened from the report; an empty title is none. */
